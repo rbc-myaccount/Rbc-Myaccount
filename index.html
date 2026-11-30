@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0e2442" />
+<meta name="description" content="Portail client — Se connecter à mon compte." />
+<title>RBC — Espace client</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --ink:#0e2442; --ink-2:#17335b; --paper:#f6f4ef; --card:#fff; --text:#1a2433; --muted:#6b7686;
+  --line:#e6e2d9; --brass:#b08d4f; --brass-soft:#efe6d3; --green:#14825a; --green-bg:#e6f4ee; --red:#c0392b; --red-bg:#fbeceb;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif; --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.hidden{display:none!important}
+
+/* Marque */
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.02em;box-shadow:inset 0 0 0 1px rgba(176,141,79,.55)}
+.brand b{display:block;font-size:14px;font-weight:800;letter-spacing:.01em}
+.brand small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+
+/* Connexion : deux panneaux */
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.auth-side{background:var(--ink);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-side::before{content:"";position:absolute;right:-140px;bottom:-140px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(176,141,79,.35);box-shadow:0 0 0 46px rgba(176,141,79,.06),0 0 0 100px rgba(176,141,79,.04)}
+.auth-side .mark{background:#fff;color:var(--ink)}
+.auth-side .brand small{color:#a9b6cb}
+.side-copy{position:relative;max-width:420px}
+.side-copy h2{font-family:var(--serif);font-weight:500;font-size:clamp(30px,3.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 16px}
+.side-copy p{margin:0;color:#b9c5d8;font-size:15px;max-width:36ch}
+.side-note{position:relative;font-size:12px;color:#8fa0bb}
+.auth-main{display:grid;place-items:center;padding:40px 28px}
+.auth-card{width:100%;max-width:400px}
+.auth-card .brand-m{display:none;margin-bottom:34px}
+h1{font-family:var(--serif);font-weight:500;font-size:32px;letter-spacing:-.02em;line-height:1.15;margin:0 0 10px}
+.lead{margin:0 0 26px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 8px}
+.field{width:100%;height:52px;padding:0 16px;border:1px solid #d9d4c8;border-radius:12px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.field:focus{border-color:var(--ink-2);box-shadow:0 0 0 4px rgba(23,51,91,.1)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:52px;margin-top:16px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;transition:background .15s,transform .15s}
+.btn:hover{background:var(--ink-2)}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hint{margin:18px 0 0;font-size:13px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--ink-2);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:disabled{color:var(--muted);text-decoration:none;cursor:default}
+.notice{padding:12px 14px;border-radius:12px;font-size:13px;margin:0 0 18px;border:1px solid transparent}
+.notice.info{background:#eef3fa;color:#1d3f6e;border-color:#dbe5f3}
+.notice.error{background:var(--red-bg);color:#8f2a20;border-color:#f2d1ce}
+.notice.success{background:var(--green-bg);color:#0f6445;border-color:#cde9dc}
+.backrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+
+/* Code OTP */
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.otp input{width:100%;height:60px;padding:0;text-align:center;font-family:var(--serif);font-size:26px;font-weight:600;border:1px solid #d9d4c8;border-radius:12px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.otp input:focus{border-color:var(--ink-2);box-shadow:0 0 0 4px rgba(23,51,91,.1)}
+.otp input.filled{border-color:var(--brass)}
+.otp.err input{border-color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Tableau de bord */
+.topbar{background:var(--card);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:880px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logout{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:700;color:#455166}
+.logout:hover{background:var(--paper)}
+.logout svg{width:16px;height:16px}
+.wrap{max-width:880px;margin:0 auto;padding:36px 24px 56px}
+.greet{margin:0 0 26px}
+.greet span{display:block;color:var(--muted);font-size:14px}
+.greet h1{font-size:34px;margin:2px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:34px}
+
+.ecard{position:relative;overflow:hidden;border-radius:20px;padding:28px;color:#fff;min-height:236px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#0e2442 0%,#17335b 100%);box-shadow:0 18px 40px -18px rgba(14,36,66,.55)}
+.ecard::before{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(176,141,79,.45);box-shadow:0 0 0 34px rgba(176,141,79,.07)}
+.ecard-top{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b9c5d8;font-weight:600}
+.chip{width:36px;height:27px;border-radius:6px;background:linear-gradient(135deg,#d8b97a,#a88442)}
+.pts-label{position:relative;font-size:13px;color:#b9c5d8;margin-top:22px}
+.pts{position:relative;font-family:var(--serif);font-weight:500;font-size:clamp(46px,9vw,64px);letter-spacing:-.03em;line-height:1.05;overflow-wrap:anywhere}
+.pts small{font-family:var(--sans);font-size:15px;font-weight:700;color:#d8b97a;letter-spacing:.04em;margin-left:4px}
+.ecard-foot{position:relative;display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+.ecard-foot small{display:block;font-size:11px;color:#9fb0c9;margin-bottom:3px}
+.ecard-foot b{font-size:14px;font-weight:700}
+
+.actions{display:grid;gap:10px}
+.action{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;transition:border-color .15s,transform .15s}
+.action:hover{border-color:var(--brass);transform:translateX(2px)}
+.action i{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--brass-soft);color:#7d6130;flex:none}
+.action.warn i{background:var(--red-bg);color:var(--red)}
+.action.neutral i{background:#eef0f3;color:#52607a}
+.action svg{width:19px;height:19px}
+.action b{display:block;font-size:14px;font-weight:700}
+.action small{display:block;font-size:12px;color:var(--muted)}
+
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.sec-head h2{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:-.01em;margin:0}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tx{display:flex;align-items:center;gap:14px;padding:15px 18px;border-top:1px solid var(--line)}
+.tx:first-child{border-top:0}
+.tx-ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
+.tx-ico svg{width:17px;height:17px}
+.tx-ico.credit{background:var(--green-bg);color:var(--green)}
+.tx-ico.debit{background:var(--red-bg);color:var(--red)}
+.tx-body{flex:1;min-width:0}
+.tx-title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.tx-pts{font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tx-pts.credit{color:var(--green)} .tx-pts.debit{color:var(--red)}
+.empty{padding:34px 18px;text-align:center;color:var(--muted);font-size:14px}
+.foot{margin-top:36px;text-align:center;font-size:12px;color:#98a0ac}
+
+/* Fenêtre d'information */
+.backdrop{position:fixed;inset:0;background:rgba(10,22,40,.5);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;z-index:20}
+.modal{width:min(100%,400px);background:#fff;border-radius:20px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.28)}
+.modal i{width:46px;height:46px;border-radius:50%;background:var(--brass-soft);color:#7d6130;display:grid;place-items:center;margin-bottom:16px}
+.modal h3{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 8px}
+.modal p{margin:0;color:var(--muted);font-size:14px}
+
+@media (max-width:860px){
+  .auth{grid-template-columns:1fr}
+  .auth-side{display:none}
+  .auth-card .brand-m{display:flex}
+  .auth-main{place-items:start center;padding-top:44px}
+  .grid{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding:26px 16px 44px} .topbar-in{padding:12px 16px}
+  .greet h1{font-size:28px} h1{font-size:28px}
+  .ecard{padding:22px} .otp{gap:7px} .otp input{height:54px;font-size:22px}
+  .logout span{display:none} .logout{padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ CONNEXION / OTP ============ -->
+<div id="authView" class="auth">
+  <aside class="auth-side">
+    <div class="brand"><div class="mark">RBC</div><div><b>Royal Bank of &amp; Canada</b><small>Espace Espace Client</small></div></div>
+    <div class="side-copy">
+      <h2>Vos transactions, votre historique, en toute sécurité.</h2>
+      <p>Connectez-vous avec un code à usage unique envoyé sur votre e-mail professionnel.</p>
+    </div>
+    <div class="side-note">© Royal Bank of &amp; Canada</div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="brand brand-m"><div class="mark">RBC</div><div><b>Royal Bank of &amp; Canada</b><small>Espace client</small></div></div>
+
+      <section id="loginView">
+        <h1>Connexion</h1>
+        <p class="lead">Entrez votre numéro d'utilisateur ou votre e-mail pour recevoir un code de vérification.</p>
+        <div id="loginNotice" class="notice info hidden" role="status"></div>
+        <form id="loginForm" novalidate>
+          <label for="identity">Numéro d'utilisateur ou e-mail</label>
+          <input id="identity" class="field" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.tony@gmail.com" required />
+          <button id="sendOtpBtn" class="btn" type="submit">Recevoir mon code</button>
+        </form>
+        <p class="hint">Le code est envoyé à l'adresse e-mail associée à votre compte.</p>
+      </section>
+
+      <section id="otpView" class="hidden">
+        <h1>Saisissez votre code</h1>
+        <p class="lead">Nous avons envoyé un code à 6 chiffres à <b id="maskedEmail">votre adresse e-mail</b>. Il expire dans 10 minutes.</p>
+        <div id="otpNotice" class="notice info hidden" role="status"></div>
+        <form id="otpForm" novalidate>
+          <label for="otp0">Code de vérification</label>
+          <div id="otpBoxes" class="otp" role="group" aria-label="Code à 6 chiffres"></div>
+          <button id="verifyOtpBtn" class="btn" type="submit">Se connecter</button>
+        </form>
+        <div class="backrow">
+          <button id="resendBtn" class="linkbtn" type="button">Renvoyer le code</button>
+          <button id="backToLogin" class="linkbtn" type="button">Changer d'identifiant</button>
+        </div>
+        <p class="hint">Vous ne voyez rien ? Vérifiez vos courriers indésirables.</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ============ TABLEAU DE BORD ============ -->
+<div id="dashboardView" class="hidden">
+  <header class="topbar"><div class="topbar-in">
+    <div class="brand"><div class="mark">GBS</div><div><b>Royal Bank of &amp; Canada</b><small>Espace client</small></div></div>
+    <button id="logoutBtn" class="logout" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Déconnexion</span>
+    </button>
+  </div></header>
+
+  <main class="wrap">
+    <div class="greet"><span>Bonjour,</span><h1 id="employeeName">Cher Client</h1></div>
+
+    <div class="grid">
+      <article class="ecard" aria-label="Mon solde">
+        <div class="ecard-top"><div class="chip" aria-hidden="true"></div><span>Carte client RBC</span></div>
+        <div>
+          <div class="pts-label">TOTZL BALANCE</div>
+          <div class="pts"><span id="soldetotal">—</span><small>PTS</small></div>
+        </div>
+        <div class="ecard-foot">
+          <div><small>Titulaire</small><b id="cardEmployeeName">—</b></div>
+          <div style="text-align:right"><small>Matricule</small><b id="registrationNumber">—</b></div>
+        </div>
+      </article>
+
+      <div class="actions">
+        <button class="action" type="button" data-action="send"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></i><span><b>Envoyer un point</b><small>Récompenser un collègue</small></span></button>
+        <button class="action warn" type="button" data-action="abuse"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 8v4m0 4h.01"/></svg></i><span><b>Signaler un abus</b><small>Alerter l'administration</small></span></button>
+        <button class="action neutral" type="button" data-action="refuse"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></i><span><b>Refuser un point</b><small>Décliner une attribution</small></span></button>
+      </div>
+    </div>
+
+    <div class="sec-head"><h2>Transactions récentes</h2><button id="seeAllBtn" class="linkbtn" type="button">Voir tout</button></div>
+    <div id="transactions" class="list"><div class="empty">Chargement de votre historique…</div></div>
+    <div class="foot">Global Art &amp; School · Espace employé sécurisé</div>
+  </main>
+</div>
+
+<div id="modalBackdrop" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg></i>
+    <h3 id="modalTitle">Fonctionnalité bientôt disponible</h3>
+    <p>Rapprochez-vous de l'équipe technique de Global Art &amp; School (GBS) pour finaliser votre inscription et activer cette fonctionnalité.</p>
+    <button id="closeModal" class="btn" type="button">Compris</button>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// CONFIGURATION : remplacez par les valeurs de votre projet Supabase (Settings → API).
+const SUPABASE_URL = 'https://exmnxsgeqgxuyfqkcwfb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_9K8dMY6A-ucqAuv4QazYzw_qQ94BlAh';
+const RESEND_DELAY = 60; // secondes avant de pouvoir renvoyer un code
+
+const $ = (id) => document.getElementById(id);
+const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_PROJECT') && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY';
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+}) : null;
+
+let pendingEmail = '', allTransactions = [], showingAll = false, timer = null;
+
+const spinner = '<span class="spin"></span>';
+function notice(id, msg, type = 'info') { const el = $(id); el.textContent = msg; el.className = 'notice ' + type; }
+function clearNotice(id) { $(id).classList.add('hidden'); }
+function view(name) {
+  const dash = name === 'dashboardView';
+  $('authView').classList.toggle('hidden', dash);
+  $('dashboardView').classList.toggle('hidden', !dash);
+  if (!dash) { $('loginView').classList.toggle('hidden', name !== 'loginView'); $('otpView').classList.toggle('hidden', name !== 'otpView'); }
+  window.scrollTo(0, 0);
+}
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = (v) => v ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(v)) : '';
+const maskEmail = (e) => { const [u, d] = e.split('@'); return u.slice(0, 2) + '•••@' + d; };
+function friendly(error, fallback) {
+  const m = (error?.message || '').toLowerCase();
+  if (m.includes('rate limit') || m.includes('seconds')) return 'Trop de demandes. Patientez une minute avant de réessayer.';
+  if (m.includes('expired') || m.includes('invalid')) return 'Code incorrect ou expiré. Vérifiez-le ou demandez un nouveau code.';
+  if (m.includes('signups not allowed') || m.includes('not found')) return "Aucun compte employé ne correspond à cet e-mail. Contactez l'équipe GBS.";
+  return error?.message || fallback;
+}
+
+/* ---------- Champs du code OTP ---------- */
+const boxes = [];
+for (let i = 0; i < 6; i++) {
+  const input = document.createElement('input');
+  input.id = 'otp' + i; input.type = 'text'; input.inputMode = 'numeric'; input.maxLength = 1;
+  input.autocomplete = i === 0 ? 'one-time-code' : 'off'; input.setAttribute('aria-label', 'Chiffre ' + (i + 1));
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '').slice(-1);
+    input.classList.toggle('filled', !!input.value);
+    $('otpBoxes').classList.remove('err');
+    if (input.value && i < 5) boxes[i + 1].focus();
+    if (getCode().length === 6) $('otpForm').requestSubmit();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !input.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].classList.remove('filled'); boxes[i - 1].focus(); }
+    if (e.key === 'ArrowLeft' && i > 0) boxes[i - 1].focus();
+    if (e.key === 'ArrowRight' && i < 5) boxes[i + 1].focus();
+  });
+  input.addEventListener('paste', (e) => {
+    const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+    if (!digits) return; e.preventDefault();
+    digits.split('').forEach((d, k) => { boxes[k].value = d; boxes[k].classList.add('filled'); });
+    boxes[Math.min(digits.length, 5)].focus();
+    if (digits.length === 6) $('otpForm').requestSubmit();
+  });
+  boxes.push(input); $('otpBoxes').appendChild(input);
+}
+const getCode = () => boxes.map(b => b.value).join('');
+function resetCode() { boxes.forEach(b => { b.value = ''; b.classList.remove('filled'); }); $('otpBoxes').classList.remove('err'); }
+
+/* ---------- Délai avant renvoi ---------- */
+function startCooldown() {
+  clearInterval(timer);
+  let left = RESEND_DELAY; const btn = $('resendBtn'); btn.disabled = true;
+  const tick = () => { btn.textContent = left > 0 ? `Renvoyer le code (${left} s)` : 'Renvoyer le code'; if (left-- <= 0) { clearInterval(timer); btn.disabled = false; } };
+  tick(); timer = setInterval(tick, 1000);
+}
+
+/* ---------- Envoi du code ---------- */
+async function resolveEmail(identity) {
+  if (identity.includes('@')) return identity.trim().toLowerCase();
+  const { data, error } = await supabase.functions.invoke('lookup-employee-email', { body: { employee_number: identity.trim() } });
+  if (error || !data?.email) throw new Error("Impossible de retrouver ce compte. Vérifiez votre numéro ou contactez l'équipe GBS.");
+  return data.email;
+}
+async function sendOtp(email) {
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  if (error) throw error;
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!configured) return notice('loginNotice', "Configuration requise : ajoutez l'URL et la clé publique Supabase dans index.html.", 'error');
+  const identity = $('identity').value.trim();
+  if (!identity) return notice('loginNotice', 'Saisissez votre numéro ou votre e-mail.', 'error');
+  const btn = $('sendOtpBtn'); btn.disabled = true; btn.innerHTML = spinner + 'Envoi du code…'; clearNotice('loginNotice');
+  try {
+    pendingEmail = await resolveEmail(identity);
+    await sendOtp(pendingEmail);
+    $('maskedEmail').textContent = maskEmail(pendingEmail);
+    resetCode(); view('otpView'); startCooldown();
+    notice('otpNotice', 'Code envoyé. Consultez votre boîte de réception.', 'success');
+    boxes[0].focus();
+  } catch (err) { notice('loginNotice', friendly(err, "Impossible d'envoyer le code. Réessayez."), 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Recevoir mon code'; }
+});
+
+$('otpForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const token = getCode();
+  if (token.length !== 6) return notice('otpNotice', 'Saisissez les 6 chiffres du code.', 'error');
+  const btn = $('verifyOtpBtn'); btn.disabled = true; btn.innerHTML = spinner + 'Vérification…';
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+    if (error) throw error;
+    if (!data.session) throw new Error('Session non créée. Recommencez la connexion.');
+    await loadEmployee(data.user.id);
+  } catch (err) {
+    $('otpBoxes').classList.add('err'); notice('otpNotice', friendly(err, 'Code incorrect ou expiré.'), 'error');
+    resetCode(); boxes[0].focus();
+  } finally { btn.disabled = false; btn.textContent = 'Se connecter'; }
+});
+
+$('resendBtn').addEventListener('click', async () => {
+  if (!pendingEmail) return;
+  $('resendBtn').disabled = true;
+  try { await sendOtp(pendingEmail); resetCode(); boxes[0].focus(); notice('otpNotice', 'Un nouveau code vient d\u2019être envoyé. Les codes précédents ne sont plus valables.', 'success'); startCooldown(); }
+  catch (err) { notice('otpNotice', friendly(err, 'Impossible de renvoyer le code.'), 'error'); $('resendBtn').disabled = false; }
+});
+$('backToLogin').addEventListener('click', () => { clearInterval(timer); resetCode(); pendingEmail = ''; clearNotice('otpNotice'); view('loginView'); $('identity').focus(); });
+
+/* ---------- Données employé ---------- */
+async function loadEmployee(userId) {
+  const { data: emp, error } = await supabase.from('employees')
+    .select('id, registration_number, full_name, total_points, status').eq('auth_user_id', userId).maybeSingle();
+  if (error) throw error;
+  if (!emp || emp.status !== 'active') { await supabase.auth.signOut(); throw new Error("Votre compte employé n'est pas encore activé. Contactez l'équipe GBS."); }
+  $('employeeName').textContent = emp.full_name || 'Employé GBS';
+  $('cardEmployeeName').textContent = emp.full_name || '—';
+  $('registrationNumber').textContent = emp.registration_number || '—';
+  $('totalPoints').textContent = Number(emp.total_points ?? 0).toLocaleString('fr-FR');
+  await loadTransactions(emp.id); view('dashboardView');
+}
+async function loadTransactions(id) {
+  $('transactions').innerHTML = '<div class="empty">Chargement de votre historique…</div>';
+  const { data, error } = await supabase.from('point_transactions')
+    .select('id, sender_name, transaction_type, points, reason, created_at').eq('employee_id', id).order('created_at', { ascending: false });
+  if (error) throw error;
+  allTransactions = data || []; renderTx();
+}
+function renderTx() {
+  const items = showingAll ? allTransactions : allTransactions.slice(0, 5);
+  $('seeAllBtn').classList.toggle('hidden', allTransactions.length <= 5);
+  $('seeAllBtn').textContent = showingAll ? 'Réduire' : 'Voir tout';
+  if (!items.length) { $('transactions').innerHTML = '<div class="empty">Aucune transaction pour le moment.</div>'; return; }
+  $('transactions').innerHTML = items.map(tx => {
+    const c = tx.transaction_type === 'credit', t = c ? 'credit' : 'debit';
+    const ico = c ? '<path d="M12 19V5m-6 6 6-6 6 6"/>' : '<path d="M12 5v14m-6-6 6 6 6-6"/>';
+    return `<article class="tx"><div class="tx-ico ${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></div>
+      <div class="tx-body"><div class="tx-title">${esc(tx.reason || (c ? 'Points reçus' : 'Points retirés'))}</div>
+      <div class="tx-sub">${esc((c ? 'De ' : 'Par ') + (tx.sender_name || 'Administration GBS'))} · ${esc(fmtDate(tx.created_at))}</div></div>
+      <div class="tx-pts ${t}">${c ? '+' : '−'}${Number(tx.points).toLocaleString('fr-FR')} pts</div></article>`;
+  }).join('');
+}
+
+$('seeAllBtn').addEventListener('click', () => { showingAll = !showingAll; renderTx(); });
+document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => $('modalBackdrop').classList.remove('hidden')));
+const closeModal = () => $('modalBackdrop').classList.add('hidden');
+$('closeModal').addEventListener('click', closeModal);
+$('modalBackdrop').addEventListener('click', (e) => { if (e.target === $('modalBackdrop')) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+$('logoutBtn').addEventListener('click', async () => { await supabase.auth.signOut(); pendingEmail = ''; $('identity').value = ''; view('loginView'); });
+
+if (configured) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user) { try { await loadEmployee(session.user.id); } catch (err) { view('loginView'); notice('loginNotice', err.message, 'error'); } }
+  supabase.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') view('loginView'); });
+} else {
+  console.warn('GBS : renseignez SUPABASE_URL et SUPABASE_ANON_KEY dans le bloc CONFIGURATION de index.html.');
+  $('sendOtpBtn').disabled = true;
+  notice('loginNotice', "La connexion est momentanément indisponible. Réessayez dans quelques instants ou contactez l'équipe GBS.", 'info');
+}
+</script>
+</body>
+</html>
